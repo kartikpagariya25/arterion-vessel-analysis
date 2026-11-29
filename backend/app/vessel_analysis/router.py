@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from ..accounts.deps import optional_user
 from ..accounts.history import record_analysis
@@ -11,12 +11,12 @@ router = APIRouter(prefix="/vessel-analysis", tags=["vessel-analysis"])
 
 
 class PredictRequest(BaseModel):
-    file_url: str
+    file_url: str = Field(max_length=2048)
 
 
 class VideoPredictRequest(BaseModel):
-    file_url: str
-    frame_stride: int = 5
+    file_url: str = Field(max_length=2048)
+    frame_stride: int = Field(5, ge=1, le=100)
 
 
 @router.post("/predict")

@@ -2,15 +2,21 @@ import os
 import tempfile
 import cv2
 
-from ..common import InvalidInput, fetch_bytes
+from urllib.parse import urlsplit
+
+from ..common import InvalidInput, check_frame_count, check_frame_size, fetch_bytes
 from . import model as model_module
 from .model import load_model, _preprocess, _run_model, _run_model_probs, _find_lesions, _make_overlay
 from .severity import estimate_stenosis_percent, severity_band, display_confidence
 
 
+_VIDEO_SUFFIXES = (".mp4", ".avi", ".mov", ".mkv", ".webm", ".m4v")
+
+
 def _download_video(file_url: str) -> str:
     data = fetch_bytes(file_url)
-    suffix = os.path.splitext(file_url.split("?")[0])[1] or ".mp4"
+    ext = os.path.splitext(urlsplit(file_url).path)[1].lower()
+    suffix = ext if ext in _VIDEO_SUFFIXES else ".mp4"  # never a name taken from the URL
     fd, path = tempfile.mkstemp(suffix=suffix)
     with os.fdopen(fd, "wb") as f:
         f.write(data)
@@ -24,6 +30,13 @@ def predict_video(file_url: str, frame_stride: int = 5) -> dict:
         cap.release()
         os.remove(video_path)
         raise InvalidInput("This endpoint needs a video file (MP4/AVI).")
+    try:
+        check_frame_size(int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)))
+        check_frame_count(int(cap.get(cv2.CAP_PROP_FRAME_COUNT)))
+    except InvalidInput:
+        cap.release()
+        os.remove(video_path)
+        raise
     load_model()
 
     if model_module._vessel_session is None:
@@ -47,6 +60,7 @@ def predict_video(file_url: str, frame_stride: int = 5) -> dict:
             ret, frame = cap.read()
             if not ret:
                 break
+            check_frame_count(frame_idx + 1)
             if frame_idx % frame_stride != 0:
                 frame_idx += 1
                 continue

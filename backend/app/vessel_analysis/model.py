@@ -39,7 +39,10 @@ def load_model():
 
 def _load_image_from_url(file_url: str) -> np.ndarray:
     arr = np.frombuffer(fetch_bytes(file_url), dtype=np.uint8)
-    image = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+    try:
+        image = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+    except cv2.error:  # e.g. a hostile PNG that claims to be gigapixels
+        image = None
     if image is None:
         raise InvalidInput("This endpoint needs an image (PNG/JPG). Use the video option for videos.")
     return image
