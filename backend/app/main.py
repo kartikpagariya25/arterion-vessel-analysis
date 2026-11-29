@@ -11,7 +11,7 @@ from .common import UPLOAD_DIR, InvalidInput, SafeStaticFiles, invalid_input_han
 from .vessel_analysis.router import router as vessel_router
 
 security.validate_config()
-app = FastAPI(title="Arterion Vessel Analysis")
+app = FastAPI(title="Arterion Vessel Analysis", **ops.docs_urls())
 app.add_middleware(CORSMiddleware, allow_origins=ops.cors_origins(), allow_methods=["*"], allow_headers=["*"],
                    expose_headers=["X-History-Id", "X-Request-Id"])
 ops.install(app)
