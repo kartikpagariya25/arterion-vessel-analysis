@@ -37,7 +37,7 @@ def evaluate(task_key: str):
 
     model = VesselUNet().to(device)
     model_path = os.path.join(ARTIFACTS_DIR, f"{task_key}_model.pt")
-    model.load_state_dict(torch.load(model_path, map_location=device))
+    model.load_state_dict(torch.load(model_path, map_location=device, weights_only=True))
     model.eval()
 
     test_set = SegmentationDataset(task, "test")

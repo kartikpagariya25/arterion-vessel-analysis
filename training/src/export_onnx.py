@@ -12,7 +12,7 @@ def export(task_key: str):
     onnx_path = os.path.join(ARTIFACTS_DIR, f"{task_key}_model.onnx")
 
     model = VesselUNet()
-    model.load_state_dict(torch.load(model_path, map_location="cpu"))
+    model.load_state_dict(torch.load(model_path, map_location="cpu", weights_only=True))
     model.eval()
 
     dummy = torch.randn(1, 3, 512, 512)

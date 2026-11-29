@@ -37,7 +37,7 @@ def train(task_key: str, epochs: int = 50, batch_size: int = 8, patience: int = 
 
     model = VesselUNet().to(device)
     if init_from:
-        model.load_state_dict(torch.load(init_from, map_location=device))
+        model.load_state_dict(torch.load(init_from, map_location=device, weights_only=True))
         print(f"initialised from {init_from}", flush=True)
     criterion = CombinedLoss()
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)

@@ -11,7 +11,7 @@ EXPECTED_MD5 = "50a57df6882469468a0b980a059ed3c8"
 
 
 def _md5(path, chunk_size=8 * 1024 * 1024):
-    h = hashlib.md5()
+    h = hashlib.md5(usedforsecurity=False)  # integrity check against the publisher's checksum, not a security control
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(chunk_size), b""):
             h.update(chunk)
@@ -22,7 +22,7 @@ def download():
     out_path = os.path.join(RAW_DIR, FILENAME)
     resume_pos = os.path.getsize(out_path) if os.path.exists(out_path) else 0
 
-    head = requests.head(DOWNLOAD_URL, allow_redirects=True)
+    head = requests.head(DOWNLOAD_URL, allow_redirects=True, timeout=60)
     total_size = int(head.headers.get("content-length", 0))
 
     if resume_pos and resume_pos >= total_size:
