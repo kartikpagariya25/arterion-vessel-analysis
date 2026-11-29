@@ -121,7 +121,7 @@
       const d = document.createElement("div");
       d.className = "lesion"; d.style.setProperty("--c", COLORS[l.severity_band]);
       const [x, y, w, h] = l.bbox;
-      d.innerHTML = `<span class="n">#${i + 1}</span><div><b>${l.stenosis_percent}%</b><span>${l.confidence}% confidence, at (${x}, ${y}), ${w} by ${h} px</span></div><span class="badge">${l.severity_band}</span>`;
+      d.innerHTML = `<span class="n">#${i + 1}</span><div><b>${esc(l.stenosis_percent)}%</b><span>${esc(l.confidence)}% confidence, at (${esc(x)}, ${esc(y)}), ${esc(w)} by ${esc(h)} px</span></div><span class="badge">${esc(l.severity_band)}</span>`;
       box.appendChild(d);
     });
     report = res.report || null;
